@@ -55,66 +55,79 @@ class MiniPlayer extends StatelessWidget {
                           ),
                           child: Stack(
                             children: [
-                              ListTile(
-                                contentPadding: const EdgeInsets.fromLTRB(
-                                  9,
-                                  0,
-                                  4,
-                                  0,
-                                ),
-                                minVerticalPadding: 0,
-                                minTileHeight: 62,
-                                horizontalTitleGap: 12,
-                                leading: Hero(
-                                  tag: nowPlayingArtworkTag,
-                                  child: Artwork(
-                                    song.artwork,
-                                    size: 44,
-                                    radius: 10,
-                                  ),
-                                ),
-                                title: Text(
-                                  song.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: textTheme.labelLarge?.copyWith(
-                                    color: colors.textPrimary,
-                                  ),
-                                ),
-                                subtitle: Text(
-                                  song.artist,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: colors.textTertiary,
-                                  ),
-                                ),
-                                // Wrap membungkus kedua tombol sesempit isinya di dalam trailing.
-                                trailing: Wrap(
-                                  children: [
-                                    IconButton(
-                                      tooltip: player.isPlaying
-                                          ? 'Jeda'
-                                          : 'Putar',
-                                      onPressed: player.togglePlay,
-                                      icon: Icon(
-                                        player.isPlaying
-                                            ? Icons.pause_rounded
-                                            : Icons.play_arrow_rounded,
-                                        size: 30,
-                                        color: colors.textPrimary,
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(9, 0, 4, 0),
+                                // Tinggi tetap 62 supaya isi Row terpusat vertikal di dalam Stack.
+                                child: SizedBox(
+                                  height: 62,
+                                  child: Row(
+                                    children: [
+                                      Hero(
+                                        tag: nowPlayingArtworkTag,
+                                        child: Artwork(
+                                          song.artwork,
+                                          size: 44,
+                                          radius: 10,
+                                        ),
                                       ),
-                                    ),
-                                    IconButton(
-                                      tooltip: 'Berikutnya',
-                                      onPressed: player.next,
-                                      icon: Icon(
-                                        Icons.skip_next_rounded,
-                                        size: 28,
-                                        color: colors.textPrimary,
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              song.title,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: textTheme.labelLarge
+                                                  ?.copyWith(
+                                                    color: colors.textPrimary,
+                                                  ),
+                                            ),
+                                            Text(
+                                              song.artist,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: textTheme.bodySmall
+                                                  ?.copyWith(
+                                                    color: colors.textTertiary,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                      // min: Row hanya selebar kedua tombol di kanan.
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          IconButton(
+                                            tooltip: player.isPlaying
+                                                ? 'Jeda'
+                                                : 'Putar',
+                                            onPressed: player.togglePlay,
+                                            icon: Icon(
+                                              player.isPlaying
+                                                  ? Icons.pause_rounded
+                                                  : Icons.play_arrow_rounded,
+                                              size: 30,
+                                              color: colors.textPrimary,
+                                            ),
+                                          ),
+                                          IconButton(
+                                            tooltip: 'Berikutnya',
+                                            onPressed: player.next,
+                                            icon: Icon(
+                                              Icons.skip_next_rounded,
+                                              size: 28,
+                                              color: colors.textPrimary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                               Positioned(

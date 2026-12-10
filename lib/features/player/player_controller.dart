@@ -11,7 +11,8 @@ import '../history/history_controller.dart';
 /// Satu-satunya sumber state pemutaran, dipakai bersama oleh MiniPlayer dan NowPlayingScreen.
 // shortcut: tanpa audio_service, jadi pemutaran berhenti saat app ditutup dan belum ada kontrol notifikasi.
 class PlayerController extends ChangeNotifier {
-  PlayerController({required HistoryController history}) : _history = history {
+  PlayerController({required HistoryController history, this.onError})
+    : _history = history {
     _subs = [
       _audio.positionStream.listen((p) {
         // Selama lagu baru dimuat, posisi lama masih terkirim; abaikan.
@@ -20,6 +21,8 @@ class PlayerController extends ChangeNotifier {
         notifyListeners();
       }),
       _audio.playingStream.listen((playing) {
+        // Selama lagu baru dimuat, lagu lama dijeda; UI tetap menampilkan "memutar".
+        if (_loading) return;
         _isPlaying = playing;
         notifyListeners();
       }),
@@ -30,6 +33,9 @@ class PlayerController extends ChangeNotifier {
   }
 
   final HistoryController _history;
+
+  /// Dipanggil bila lagu gagal diputar, supaya UI bisa memberi tahu user.
+  final void Function(String message)? onError;
   final _audio = AudioPlayer();
   late final List<StreamSubscription<Object>> _subs;
 
@@ -41,6 +47,8 @@ class PlayerController extends ChangeNotifier {
   // Penanda permintaan terbaru, supaya lagu yang terlambat dimuat tidak menimpa lagu baru.
   int _loadId = 0;
   bool _loading = false;
+  // Lagu gagal berturut-turut; mencegah lompat tanpa henti saat semua lagu gagal (misalnya offline).
+  int _failures = 0;
 
   Song? get current => _index < 0 ? null : _queue[_index];
   bool get isPlaying => _isPlaying;
@@ -61,6 +69,7 @@ class PlayerController extends ChangeNotifier {
 
   /// Putar [song]; [queue] menentukan urutan lagu untuk next/previous.
   void play(Song song, {List<Song>? queue}) {
+    _failures = 0;
     _queue = List.of(queue ?? [song]);
     _index = _queue.indexWhere((s) => s.id == song.id);
     if (_index < 0) {
@@ -107,20 +116,27 @@ class PlayerController extends ChangeNotifier {
     _lyrics = null;
     _isPlaying = true;
     _history.add(song);
+    // Diam dulu: tanpa ini lagu lama masih bunyi sampai lagu baru selesai dimuat.
+    _audio.pause();
     notifyListeners();
     _loadLyrics(song);
     try {
       await _audio.setAudioSource(await fetchAudioSource(song.id));
       if (id != _loadId) return;
       _loading = false;
+      _failures = 0;
       _audio.play();
     } catch (e) {
       // Permintaan lama yang dibatalkan lagu baru bukan error.
       if (id != _loadId) return;
       _loading = false;
       _isPlaying = false;
-      notifyListeners();
       debugPrint('Gagal memutar ${song.title}: $e');
+      onError?.call('Tidak bisa memutar "${song.title}"');
+      // Lanjut ke lagu berikutnya, kecuali semua lagu di antrean sudah gagal berturut-turut.
+      if (++_failures < _queue.length) return next();
+      _failures = 0;
+      notifyListeners();
     }
   }
 

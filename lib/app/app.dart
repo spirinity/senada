@@ -19,7 +19,12 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   final _history = HistoryController();
   final _favorites = FavoritesController();
-  late final _player = PlayerController(history: _history);
+  late final _player = PlayerController(history: _history, onError: _showError);
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
+
+  void _showError(String message) => _messenger.currentState
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
 
   @override
   void dispose() {
@@ -38,6 +43,7 @@ class _MyAppState extends State<MyApp> {
       child: MaterialApp(
         title: 'Senada',
         debugShowCheckedModeBanner: false,
+        scaffoldMessengerKey: _messenger,
         theme: _withIosFeel(AppTheme.lightTheme),
         darkTheme: _withIosFeel(AppTheme.darkTheme),
         themeMode: ThemeMode.system,

@@ -39,33 +39,35 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
 
-    return SafeArea(
-      bottom: false,
-      child: ListenableBuilder(
-        listenable: Listenable.merge([_explore, scope.player, scope.history]),
-        // Satu scroll view: header, pencarian, dan isi bergulir bersama.
-        builder: (context, _) => CustomScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          slivers: [
-            const SliverToBoxAdapter(child: ScreenHeader(title: 'Explore')),
-            SliverToBoxAdapter(
-              child: SearchField(
-                controller: _search,
-                onChanged: _explore.search,
-                hintText: 'Cari lagu, artis, atau album',
-              ),
-            ),
-            if (_explore.isSearching) ...[
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: ListenableBuilder(
+          listenable: Listenable.merge([_explore, scope.player, scope.history]),
+          // Satu scroll view: header, pencarian, dan isi bergulir bersama.
+          builder: (context, _) => CustomScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              const SliverToBoxAdapter(child: ScreenHeader(title: 'Explore')),
               SliverToBoxAdapter(
-                child: _SearchTabs(
-                  selected: _tab,
-                  onSelected: (i) => setState(() => _tab = i),
+                child: SearchField(
+                  controller: _search,
+                  onChanged: _explore.search,
+                  hintText: 'Cari lagu, artis, atau album',
                 ),
               ),
-              _SearchResults(explore: _explore, tab: _tab),
-            ] else
-              _Dashboard(songs: _explore.songs),
-          ],
+              if (_explore.isSearching) ...[
+                SliverToBoxAdapter(
+                  child: _SearchTabs(
+                    selected: _tab,
+                    onSelected: (i) => setState(() => _tab = i),
+                  ),
+                ),
+                _SearchResults(explore: _explore, tab: _tab),
+              ] else
+                _Dashboard(songs: _explore.songs),
+            ],
+          ),
         ),
       ),
     );
@@ -280,28 +282,46 @@ class _ResultTile extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       scale: 0.98,
-      child: ListTile(
-        contentPadding: const EdgeInsets.fromLTRB(20, 0, 12, 0),
-        minVerticalPadding: 6,
-        minTileHeight: 64,
-        horizontalTitleGap: 14,
-        leading: Artwork(artwork, size: 52, radius: circle ? 26 : 10),
-        title: Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: textTheme.labelLarge?.copyWith(color: colors.textPrimary),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: Text(
-            subtitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.bodySmall?.copyWith(color: colors.textTertiary),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 64),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 6, 12, 6),
+          // Row: gambar di kiri, teks mengisi tengah, panah di kanan.
+          child: Row(
+            children: [
+              Artwork(artwork, size: 52, radius: circle ? 26 : 10),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.labelLarge?.copyWith(
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.textTertiary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: colors.textTertiary),
+            ],
           ),
         ),
-        trailing: Icon(Icons.chevron_right_rounded, color: colors.textTertiary),
       ),
     );
   }

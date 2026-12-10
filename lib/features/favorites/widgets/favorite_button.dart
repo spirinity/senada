@@ -7,7 +7,12 @@ import '../../../core/theme/theme.dart';
 
 /// Ikon hati yang membaca dan mengubah FavoritesController bersama.
 class FavoriteButton extends StatelessWidget {
-  const FavoriteButton({super.key, required this.song, this.color, this.size = 22});
+  const FavoriteButton({
+    super.key,
+    required this.song,
+    this.color,
+    this.size = 22,
+  });
 
   final Song song;
 
@@ -33,14 +38,21 @@ class FavoriteButton extends StatelessWidget {
           icon: AnimatedSwitcher(
             duration: const Duration(milliseconds: 250),
             transitionBuilder: (child, animation) => ScaleTransition(
-              scale: CurvedAnimation(parent: animation, curve: Curves.easeOutBack),
+              scale: CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOutBack,
+              ),
               child: child,
             ),
             child: Icon(
-              isFavorite ? Icons.favorite_rounded : Icons.favorite_outline_rounded,
+              isFavorite
+                  ? Icons.favorite_rounded
+                  : Icons.favorite_outline_rounded,
               key: ValueKey(isFavorite),
               size: size,
-              color: isFavorite ? colors.bgAccent : (color ?? colors.textTertiary),
+              color: isFavorite
+                  ? colors.bgAccent
+                  : (color ?? colors.textTertiary),
             ),
           ),
         );

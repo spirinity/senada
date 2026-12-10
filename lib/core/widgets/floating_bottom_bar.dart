@@ -22,30 +22,29 @@ class FloatingBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      // top: false,
-      // minimum: const EdgeInsets.only(bottom: 12),
+    return SafeArea(
+      top: false,
+      // Jarak minimum dari tepi bawah agar bar tampak melayang, juga di layar tanpa inset.
+      minimum: const EdgeInsets.only(bottom: 12),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: GlassSurface(
           radius: 32,
           child: Padding(
             padding: const EdgeInsets.all(6),
-            // Table membagi lebar kolom sama rata.
-            child: Table(
+            // Expanded pada tiap item membagi lebar Row sama rata.
+            child: Row(
               children: [
-                TableRow(
-                  children: [
-                    for (final (i, (icon, activeIcon, label)) in _items.indexed)
-                      _NavItem(
-                        icon: icon,
-                        activeIcon: activeIcon,
-                        label: label,
-                        isSelected: i == currentIndex,
-                        onTap: () => onTap(i),
-                      ),
-                  ],
-                ),
+                for (final (i, (icon, activeIcon, label)) in _items.indexed)
+                  Expanded(
+                    child: _NavItem(
+                      icon: icon,
+                      activeIcon: activeIcon,
+                      label: label,
+                      isSelected: i == currentIndex,
+                      onTap: () => onTap(i),
+                    ),
+                  ),
               ],
             ),
           ),

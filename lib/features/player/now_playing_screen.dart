@@ -43,10 +43,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
           return const Scaffold(backgroundColor: AppColors.neutral950);
         }
 
-        // Bar atas dan bawah memakai slot Scaffold; body otomatis mengisi sisa layar
-        // (SafeArea di body sudah memperhitungkan tinggi kedua bar).
         return GestureDetector(
-          // Geser ke bawah untuk menutup, seperti sheet di iOS.
           onVerticalDragEnd: (d) {
             if ((d.primaryVelocity ?? 0) > 400) Navigator.pop(context);
           },
@@ -70,25 +67,19 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
               top: false,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                // Table menumpuk tiga baris setinggi isinya, tanpa Column.
-                child: Table(
+                // min: Column setinggi isinya saja, kalau tidak ia memenuhi layar.
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TableRow(children: [_TitleRow(song: song)]),
-                    TableRow(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: _ProgressBar(player: player, song: song),
-                        ),
-                      ],
+                    _TitleRow(song: song),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: _ProgressBar(player: player, song: song),
                     ),
-                    TableRow(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: _Controls(player: player),
-                        ),
-                      ],
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: _Controls(player: player),
                     ),
                   ],
                 ),
@@ -176,49 +167,56 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-      minVerticalPadding: 0,
-      leading: IconButton(
-        tooltip: 'Tutup',
-        onPressed: () => Navigator.pop(context),
-        icon: const Icon(
-          Icons.keyboard_arrow_down_rounded,
-          size: 32,
-          color: _onMedia,
-        ),
-      ),
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    // Row: tombol tutup di kiri, judul mengisi tengah (Expanded), tombol lirik di kanan.
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+      child: Row(
         children: [
-          Text(
-            'SEDANG DIPUTAR',
-            textAlign: TextAlign.center,
-            style: textTheme.labelSmall?.copyWith(
-              color: _onMedia.withValues(alpha: 0.6),
+          IconButton(
+            tooltip: 'Tutup',
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              size: 32,
+              color: _onMedia,
             ),
           ),
-          Text(
-            album,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.labelLarge?.copyWith(color: _onMedia),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'SEDANG DIPUTAR',
+                  textAlign: TextAlign.center,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: _onMedia.withValues(alpha: 0.6),
+                  ),
+                ),
+                Text(
+                  album,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.labelLarge?.copyWith(color: _onMedia),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: showLyrics ? 'Sembunyikan lirik' : 'Tampilkan lirik',
+            onPressed: onToggleLyrics,
+            style: IconButton.styleFrom(
+              backgroundColor: showLyrics
+                  ? _onMedia.withValues(alpha: 0.2)
+                  : Colors.transparent,
+            ),
+            icon: Icon(
+              showLyrics ? Icons.lyrics_rounded : Icons.lyrics_outlined,
+              color: _onMedia,
+            ),
           ),
         ],
-      ),
-      trailing: IconButton(
-        tooltip: showLyrics ? 'Sembunyikan lirik' : 'Tampilkan lirik',
-        onPressed: onToggleLyrics,
-        style: IconButton.styleFrom(
-          backgroundColor: showLyrics
-              ? _onMedia.withValues(alpha: 0.2)
-              : Colors.transparent,
-        ),
-        icon: Icon(
-          showLyrics ? Icons.lyrics_rounded : Icons.lyrics_outlined,
-          color: _onMedia,
-        ),
       ),
     );
   }
@@ -276,26 +274,36 @@ class _TitleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(
-        song.title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: textTheme.headlineSmall?.copyWith(color: _onMedia),
-      ),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 2),
-        child: Text(
-          song.artist,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: textTheme.bodyLarge?.copyWith(
-            color: _onMedia.withValues(alpha: 0.7),
+    // Row: judul dan artis (Column) mengisi kiri, tombol hati di kanan.
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                song.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.headlineSmall?.copyWith(color: _onMedia),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  song.artist,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodyLarge?.copyWith(
+                    color: _onMedia.withValues(alpha: 0.7),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-      ),
-      trailing: FavoriteButton(song: song, color: _onMedia, size: 26),
+        FavoriteButton(song: song, color: _onMedia, size: 26),
+      ],
     );
   }
 }

@@ -22,23 +22,29 @@ class ScreenHeader extends StatelessWidget {
     final colors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
 
-    return ListTile(
-      contentPadding: const EdgeInsets.fromLTRB(20, 16, 16, 12),
-      minVerticalPadding: 0,
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 16, 12),
+      // Row: judul mengisi kiri (Expanded), trailing di kanan.
+      child: Row(
         children: [
-          if (caption != null)
-            Text(
-              caption!.toUpperCase(),
-              style: textTheme.labelMedium?.copyWith(
-                color: colors.textTertiary,
-              ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (caption != null)
+                  Text(
+                    caption!.toUpperCase(),
+                    style: textTheme.labelMedium?.copyWith(
+                      color: colors.textTertiary,
+                    ),
+                  ),
+                Text(title, style: textTheme.headlineLarge),
+              ],
             ),
-          Text(title, style: textTheme.headlineLarge),
+          ),
+          if (trailing != null) trailing!,
         ],
       ),
-      trailing: trailing,
     );
   }
 }

@@ -1,11 +1,12 @@
 import '../models/song.dart';
 
 // shortcut: data dummy lokal untuk UTS, ganti dengan repository + API saat backend dibuat.
+// Id tiap lagu adalah videoId YouTube asli (dari Muzo), supaya bisa langsung diputar.
 // Lirik tidak disimpan di sini; diambil dari LRCLIB saat lagu diputar.
 
 const sampleSongs = <Song>[
   Song(
-    id: 'blinding-lights',
+    id: 'J7p4bzqLvCw',
     title: 'Blinding Lights',
     artist: 'The Weeknd',
     album: 'After Hours',
@@ -13,7 +14,7 @@ const sampleSongs = <Song>[
     duration: Duration(minutes: 3, seconds: 20),
   ),
   Song(
-    id: 'birds-of-a-feather',
+    id: 'WKZO-CWeOVA',
     title: 'BIRDS OF A FEATHER',
     artist: 'Billie Eilish',
     album: 'HIT ME HARD AND SOFT',
@@ -21,7 +22,7 @@ const sampleSongs = <Song>[
     duration: Duration(minutes: 3, seconds: 30),
   ),
   Song(
-    id: 'kill-bill',
+    id: 'AdEKgwUqPKI',
     title: 'Kill Bill',
     artist: 'SZA',
     album: 'SOS',
@@ -29,7 +30,7 @@ const sampleSongs = <Song>[
     duration: Duration(minutes: 2, seconds: 33),
   ),
   Song(
-    id: 'as-it-was',
+    id: 'nujn6wbr-e8',
     title: 'As It Was',
     artist: 'Harry Styles',
     album: "Harry's House",
@@ -37,7 +38,7 @@ const sampleSongs = <Song>[
     duration: Duration(minutes: 2, seconds: 47),
   ),
   Song(
-    id: 'levitating',
+    id: 'OsfAnsMY21M',
     title: 'Levitating',
     artist: 'Dua Lipa',
     album: 'Future Nostalgia',
@@ -45,7 +46,7 @@ const sampleSongs = <Song>[
     duration: Duration(minutes: 3, seconds: 23),
   ),
   Song(
-    id: 'blank-space',
+    id: '-MtKC5wXqdQ',
     title: 'Blank Space',
     artist: 'Taylor Swift',
     album: '1989',
@@ -53,7 +54,7 @@ const sampleSongs = <Song>[
     duration: Duration(minutes: 3, seconds: 51),
   ),
   Song(
-    id: 'we-cant-be-friends',
+    id: 'KNtJGQkC-WI',
     title: "we can't be friends",
     artist: 'Ariana Grande',
     album: 'eternal sunshine',
@@ -61,7 +62,7 @@ const sampleSongs = <Song>[
     duration: Duration(minutes: 3, seconds: 48),
   ),
   Song(
-    id: 'good-4-u',
+    id: 'Bc9ijogGmtU',
     title: 'good 4 u',
     artist: 'Olivia Rodrigo',
     album: 'SOUR',
@@ -69,7 +70,7 @@ const sampleSongs = <Song>[
     duration: Duration(minutes: 2, seconds: 58),
   ),
   Song(
-    id: 'leave-the-door-open',
+    id: 'IYFqc9gk4qI',
     title: 'Leave the Door Open',
     artist: 'Silk Sonic',
     album: 'An Evening with Silk Sonic',
@@ -77,7 +78,7 @@ const sampleSongs = <Song>[
     duration: Duration(minutes: 4, seconds: 2),
   ),
   Song(
-    id: 'pink-white',
+    id: '9cHbvRUALrc',
     title: 'Pink + White',
     artist: 'Frank Ocean',
     album: 'Blonde',
@@ -85,7 +86,7 @@ const sampleSongs = <Song>[
     duration: Duration(minutes: 3, seconds: 4),
   ),
   Song(
-    id: 'humble',
+    id: 'H4RELGc9su8',
     title: 'HUMBLE.',
     artist: 'Kendrick Lamar',
     album: 'DAMN.',
@@ -93,7 +94,7 @@ const sampleSongs = <Song>[
     duration: Duration(minutes: 2, seconds: 57),
   ),
   Song(
-    id: 'sicko-mode',
+    id: 'NQbkGDoD7B0',
     title: 'SICKO MODE',
     artist: 'Travis Scott',
     album: 'ASTROWORLD',
